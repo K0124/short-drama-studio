@@ -349,7 +349,7 @@ python scripts/projectctl.py image-api --project "<项目>" --provider "<用户�
 python scripts/keyframe_agents.py prepare --project "<项目>" --batch "1" --agents 3
 ```
 
-它在 `_系统文件/交接记录/子Agent/批次-<编号>/运行-<编号>/` 创建每个子 agent 的 `启动提示词.md`、`任务.json` 和 `result.json`。主控读取 `批次计划.json`，使用宿主的 `spawn_agent` 能力启动对应任务。每个子 agent 最多制作 3 张指定关键帧，主控最多同时启动 3 个；不得少做、多做或替换编号。
+它在 `_系统文件/交接记录/子Agent/批次-<编号>/运行-<编号>/` 创建每个子 agent 的 `启动提示词.md`、`任务.json` 和 `result.json`。主控读取 `批次计划.json`，使用宿主真实的子 Agent、任务或独立上下文能力启动对应任务。每个子 agent 最多制作 3 张指定关键帧，主控最多同时启动 3 个；不得少做、多做或替换编号。
 
 子 agent 只允许写入自己的目标图片、`result.json` 和可选备注。禁止修改 `state.json`、`project.yaml`、`keyframes.csv`、`keyframe-plan.csv`、其他 agent 目录或闸门。任务完成时把顶层和逐项状态改为 `ready`。
 
