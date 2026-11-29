@@ -66,7 +66,12 @@ GATE_STAGES = {
     "C": ("P7",),
 }
 DECISION_VALUES = {
-    "story_source": {"user_material", "codex_proposals", "mixed"},
+    "story_source": {
+        "user_material",
+        "agent_proposals",
+        "codex_proposals",
+        "mixed",
+    },
     "narration_mode": {"allowed", "not_used"},
     "character_assets_source": {"user_provided", "generate", "mixed"},
     "style_alignment": {"keep", "convert", "not_applicable"},
@@ -3394,7 +3399,8 @@ def cmd_handoff(args: argparse.Namespace) -> int:
         "next": action,
         "credential_file": str(project / SECRET_RELATIVE),
         "instruction": "只读取项目状态、交接记录和当前任务文件；不要依赖旧对话。",
-        "resume_prompt": "使用 $short-drama-studio，读取以上项目和 handoff.json，只推进下一步。",
+        "agent_entry": str(SKILL_ROOT / "AGENTS.md"),
+        "resume_prompt": "先读取 AGENTS.md、SKILL.md 和 handoff.json，只推进下一步。",
     }
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     if args.output:

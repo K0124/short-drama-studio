@@ -7,6 +7,8 @@
 - **低成本制作 AI 短剧**：先确定故事和镜头，再按需生成关键帧与视频，避免无计划试错。
 - **自动化实现 AI 短剧创作**：用状态机、产物契约、自动校验和人工审核闸门管理完整制作流程。
 
+项目不绑定特定 Agent。Codex、Claude Code、Cursor、Copilot、Gemini CLI 或其他能读写文件并运行 Python 的 Agent 都可以作为主控；[AGENTS.md](AGENTS.md) 是统一入口。
+
 ## 为什么使用这个项目
 
 ### 1. 全流程，不止提示词
@@ -77,21 +79,38 @@ P0 立项
 - 可选：Pillow，用于生成图片拼版
 - 可选：Node.js 与 Remotion，用于自动剪辑
 
-### 安装到 Codex
+### 通用安装
+
+克隆到任意目录：
+
+```powershell
+git clone https://github.com/K0124/short-drama-studio.git "<任意目录>\short-drama-studio"
+```
+
+在 Agent 中打开该目录，并输入：
+
+```text
+读取 AGENTS.md 和 SKILL.md，使用短剧总控台开始或恢复项目。
+```
+
+Agent 只需要文件读写和命令执行能力；不需要特定 SDK。没有子 Agent 能力时，使用手动并行或手动顺序模式。
+
+### Agent 适配
+
+- **Codex**：安装到 `~/.codex/skills/short-drama-studio` 后，可用 `$short-drama-studio` 调用。
+- **Claude Code**：在仓库根目录启动会话，`CLAUDE.md` 会自动指向通用入口。
+- **Gemini CLI**：在仓库根目录启动会话，`GEMINI.md` 会自动指向通用入口。
+- **Copilot / Cursor / 通用 Agent**：要求 Agent 遵循 `AGENTS.md`；Copilot 也会读取 `.github/copilot-instructions.md`。
+
+Codex 适配安装命令：
 
 ```powershell
 git clone https://github.com/K0124/short-drama-studio.git "$env:USERPROFILE\.codex\skills\short-drama-studio"
 ```
 
-重新打开 Codex 后，可以使用：
-
-```text
-$short-drama-studio
-```
-
 ### 创建项目
 
-让 Codex 使用该 Skill，并提供作品形态、标题、目标时长、画幅、受众、平台、类型、语言、画风、预算、截止日期、审核人、权利状态和 AI 披露方式。
+让执行 Agent 使用该流程，并提供作品形态、标题、目标时长、画幅、受众、平台、类型、语言、画风、预算、截止日期、审核人、权利状态和 AI 披露方式。
 
 这些关键决策不会静默默认。项目初始化后可运行：
 
@@ -140,8 +159,12 @@ python -m unittest discover -s tests -v
 
 ```text
 short-drama-studio/
-├── SKILL.md                  # Codex Skill 入口与制作规则
+├── AGENTS.md                 # Agent 通用入口
+├── SKILL.md                  # 完整制作规则
+├── CLAUDE.md                 # Claude Code 适配入口
+├── GEMINI.md                 # Gemini CLI 适配入口
 ├── agents/openai.yaml        # Skill 显示信息与默认调用说明
+├── .github/                  # Copilot 适配入口
 ├── assets/project-template/  # 通用项目模板
 ├── references/               # 制作流程、契约与提示词资料
 ├── scripts/                  # 项目状态、关键帧和媒体处理工具
@@ -157,7 +180,7 @@ short-drama-studio/
 - 自动剪辑需要 Node.js、Remotion 和 `ffprobe`；环境不完整时应先完成预检。
 - 真实人物、品牌、影视片段、音乐、肖像和声音必须具有合法使用权。
 - Seedance 单次时长和界面参数可能变化，制作前应以当前平台为准。
-- Codex 工作流止于本地交付；平台登录、发布和运营不在本项目范围内。
+- 执行 Agent 工作流止于本地交付；平台登录、发布和运营不在本项目范围内。
 
 ## 参与贡献
 

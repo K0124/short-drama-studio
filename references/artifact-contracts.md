@@ -165,7 +165,7 @@ python scripts/projectctl.py decide --project "<项目>" --key style_alignment -
 python scripts/projectctl.py image-api --project "<项目>" --provider "<用户选择的接口>" --reviewer "用户本轮明确选择接口与费用"
 ```
 
-允许值：`story_source` 为 `user_material / codex_proposals / mixed`；`narration_mode` 为 `allowed / not_used`；`character_assets_source` 为 `user_provided / generate / mixed`；`style_alignment` 为 `keep / convert / not_applicable`。`image-api` 会同时记录接口名称和用户授权。
+允许值：`story_source` 为 `user_material / agent_proposals / mixed`；`narration_mode` 为 `allowed / not_used`；`character_assets_source` 为 `user_provided / generate / mixed`；`style_alignment` 为 `keep / convert / not_applicable`。`codex_proposals` 作为旧项目兼容值保留。`image-api` 会同时记录接口名称和用户授权。
 
 每个作品单元在 `state.json` 中分别保存以下决策：
 
@@ -181,7 +181,7 @@ decisions:
 - `subagent`：主控用 `keyframe_agents.py prepare` 创建任务，宿主启动子 agent；每个 agent 最多 3 张，最多 3 个并发，主控统一 `collect`。
 - `manual_parallel`：为当前 9 张批次剩余的上下文一次性生成全部开场白，由用户手动开启。
 - `manual_sequential`：每次只准备下一条开场白，用户逐个开启。
-- `background`：先输出当前作品单元的启动计划，用户授权后由 `context_runner.py --unit ... --execute` 启动后台 Codex 会话。
+- `background`：先输出当前作品单元的启动计划，用户授权后由 `context_runner.py --unit ... --execute` 启动后台 执行 Agent 会话。
 
 不得把任何一种模式设为默认，也不得因旧配置残留跳过询问。除 `subagent` 外，其余模式都通过 `context_runner.py` 执行，不得描述为子 agent。
 
@@ -302,7 +302,7 @@ generation_id,reference_no,kind,path,owner_id,purpose,required,duration_seconds
 generation_id,path,status,notes
 ```
 
-用户只回传文件和问题说明，不要求设置截图。Codex 自行检测文件属性。
+用户只回传文件和问题说明，不要求设置截图。执行 Agent 自行检测文件属性。
 
 ## 字幕与交付
 

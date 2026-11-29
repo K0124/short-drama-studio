@@ -10,8 +10,8 @@ Remotion 只负责剪辑、字幕、声音拼装和渲染。Seedance 视频仍�
 
 P6 只允许两种选择：
 
-- `remotion`：Codex 在项目内建立 Remotion 时间线并完成剪辑。
-- `user`：Codex 提供剪辑包，用户自行剪辑并回传成片。
+- `remotion`：执行 Agent 在项目内建立 Remotion 时间线并完成剪辑。
+- `user`：执行 Agent 提供剪辑包，用户自行剪辑并回传成片。
 
 记录用户选择：
 
@@ -197,7 +197,7 @@ npx remotion render EP01-Release "<成片目录>/第01集-烧录字幕-v001.mp4"
 
 ## 十、用户自行剪辑
 
-用户选择 `user` 时，Codex 不创建或覆盖用户的 Remotion 工程。必须交付：
+用户选择 `user` 时，执行 Agent 不创建或覆盖用户的 Remotion 工程。必须交付：
 
 - 按镜头顺序排列的 `timeline.csv`
 - 每个镜头的素材路径、入点、出点、目标时长和转场
@@ -206,7 +206,7 @@ npx remotion render EP01-Release "<成片目录>/第01集-烧录字幕-v001.mp4"
 - 720p、H.264、AAC、无背景音乐和无预告片要求
 - 成片、无字幕母版、烧录字幕版和回传命名
 
-用户回传后仍由 Codex 执行 P7 和 Gate C。不得把“用户已经剪完”当成质检通过。
+用户回传后仍由执行 Agent 执行 P7 和 Gate C。不得把“用户已经剪完”当成质检通过。
 
 ## 十一、完成条件
 

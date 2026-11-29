@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare and optionally launch the next isolated Codex context."""
+"""Prepare and optionally launch the next isolated Agent context."""
 
 from __future__ import annotations
 
@@ -17,6 +17,9 @@ from typing import Any
 
 import make_contact_sheet
 import projectctl
+
+
+AGENT_ENTRY = Path(__file__).resolve().parents[1] / "AGENTS.md"
 
 
 def configure_stdio_utf8() -> None:
@@ -137,7 +140,8 @@ def handoff_payload(project: Path, state: dict[str, Any]) -> dict[str, Any]:
         "current_unit": state.get("active_unit"),
         "next": action,
         "instruction": "只读取项目状态、当前 handoff、拼版和必要原图；不要加载旧对话或全部历史图片。",
-        "resume_prompt": "使用 $short-drama-studio，读取以上项目和 handoff.json，只推进当前下一步。",
+        "agent_entry": str(AGENT_ENTRY),
+        "resume_prompt": "先读取 AGENTS.md、SKILL.md 和 handoff.json，只推进当前下一步。",
     }
 
 
@@ -150,7 +154,9 @@ def child_prompt(
     max_depth = 3
     target_count = len(tasks)
     return (
-        "使用 $short-drama-studio 继续当前短剧项目。\n"
+        "继续当前短剧项目。\n"
+        f"先完整读取 Agent 通用入口：{AGENT_ENTRY}\n"
+        f"并读取同一仓库的 SKILL.md：{AGENT_ENTRY.parent / 'SKILL.md'}\n"
         f"先读取交接文件：{handoff}\n"
         "只查看该交接目录中的拼版和 manifest，按编号打开必要原图；"
         "每张拼版计 1 张图像阅读，拼版和后续原图在本上下文合计不得超过 10 张。"
@@ -194,7 +200,9 @@ def opening_prompt(
         else "这是顺序生成的新对话。只完成交接说明指定的剩余张数。"
     )
     return (
-        "使用 $short-drama-studio 继续短剧关键帧任务。\n"
+        "继续短剧关键帧任务。\n"
+        f"先完整读取 Agent 通用入口：{AGENT_ENTRY}\n"
+        f"并读取同一仓库的 SKILL.md：{AGENT_ENTRY.parent / 'SKILL.md'}\n"
         f"项目目录：{project}\n"
         f"当前上下文：{context_id}\n"
         f"交接文件：{handoff}\n"
@@ -261,7 +269,7 @@ def write_opening_prompts(
 
 def main() -> int:
     configure_stdio_utf8()
-    parser = argparse.ArgumentParser(description="为短剧关键帧切换隔离的 Codex 上下文")
+    parser = argparse.ArgumentParser(description="为短剧关键帧准备或启动隔离的 Agent 上下文")
     parser.add_argument("--project", required=True)
     parser.add_argument("--unit", help="EP01 或 SHORT；默认当前单元")
     parser.add_argument("--batch", required=True, help="当前 Gate K 批次")
@@ -279,8 +287,20 @@ def main() -> int:
         ),
         help="覆盖当前作品单元中的 context_mode",
     )
-    parser.add_argument("--execute", action="store_true", help="实际启动 codex exec 后台会话")
-    parser.add_argument("--codex", default="codex", help="Codex CLI 可执行文件")
+    parser.add_argument("--execute", action="store_true", help="实际启动后台 Agent 会话")
+    parser.add_argument(
+        "--agent-command",
+        help="后台 Agent CLI 可执行文件；默认使用 codex",
+    )
+    parser.add_argument(
+        "--agent-arg",
+        action="append",
+        help=(
+            "后台 Agent 的一个参数，可重复；支持 {project}、{prompt}、"
+            "{prompt_file} 占位符。未指定时使用 Codex 默认参数"
+        ),
+    )
+    parser.add_argument("--codex", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     project, state = projectctl.load_project(args.project)
@@ -442,9 +462,10 @@ def main() -> int:
         )
         return 0
 
-    executable = shutil.which(args.codex)
+    agent_command = args.agent_command or args.codex or "codex"
+    executable = shutil.which(agent_command)
     if not executable:
-        raise projectctl.CtlError(f"找不到 Codex CLI：{args.codex}")
+        raise projectctl.CtlError(f"找不到后台 Agent CLI：{agent_command}")
     target_tasks = task_groups[0]
     target_count = len(target_tasks)
     prompt = child_prompt(
@@ -453,17 +474,32 @@ def main() -> int:
         args.depth + 1,
         Path(__file__).resolve(),
     )
-    command = [
-        executable,
+    prompt_path = handoff_dir / "后台任务提示词.txt"
+    prompt_path.write_text(prompt + "\n", encoding="utf-8")
+    command_args = args.agent_arg or [
         "exec",
         "--skip-git-repo-check",
         "-C",
-        str(project),
+        "{project}",
         "-s",
         "workspace-write",
         "--json",
-        prompt,
+        "{prompt}",
     ]
+    has_prompt_placeholder = any(
+        "{prompt}" in item or "{prompt_file}" in item for item in command_args
+    )
+    formatted_args = [
+        item.format(
+            project=str(project),
+            prompt=prompt,
+            prompt_file=str(prompt_path),
+        )
+        for item in command_args
+    ]
+    if not has_prompt_placeholder:
+        formatted_args.append(prompt)
+    command = [executable, *formatted_args]
     record = {
         "created_at": now_iso(),
         "project": str(project),
@@ -475,6 +511,8 @@ def main() -> int:
         "keyframe_ids": [task["keyframe_id"] for task in target_tasks],
         "handoff": str(handoff_path),
         "manifest": str(handoff_dir / "manifest.json"),
+        "prompt_file": str(prompt_path),
+        "agent_command": agent_command,
         "command": command,
         "execute": args.execute,
     }

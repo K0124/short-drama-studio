@@ -1,4 +1,4 @@
-# Codex 执行协议
+# Agent 执行协议
 
 ## 每轮循环
 
@@ -88,13 +88,24 @@ python scripts/projectctl.py context-mode --project "<项目>" --unit EP01 --set
 python scripts/keyframe_agents.py prepare --project "<项目>" --batch "1" --agents 3
 ```
 
-主控读取 `批次计划.json`，按其中 `agents` 数组逐个调用宿主的 `spawn_agent`，每个任务最多 3 张，最多同时运行 3 个。子 agent 的任务消息使用对应 `启动提示词.md`；子 agent 不得修改 `state.json`、CSV 或其他 agent 目录。宿主不支持子 agent 时暂停并显示待启动提示词。
+主控读取 `批次计划.json`，按其中 `agents` 数组逐个调用宿主真实的子 Agent、任务或独立上下文能力，每个任务最多 3 张，最多同时运行 3 个。子 agent 的任务消息使用对应 `启动提示词.md`；子 agent 不得修改 `state.json`、CSV 或其他 agent 目录。宿主不支持子 agent 时暂停并显示待启动提示词。
 
 选择 `manual_parallel`、`manual_sequential` 或 `background` 时使用 `context_runner.py`。手动并行一次准备当前 9 张批次剩余任务的全部开场白；手动顺序每次只准备下一条；后台自动先查看启动计划，用户授权后才加 `--execute`。
 
 ```powershell
 python scripts/context_runner.py --project "<项目>" --unit EP01 --batch "1" --context-id "<当前上下文>"
 ```
+
+接入其他 Agent 的后台 CLI 时，用参数模板指定命令：
+
+```powershell
+python scripts/context_runner.py `
+  --project "<项目>" --unit EP01 --batch "1" --context-id "<当前上下文>" `
+  --agent-command "<Agent CLI>" --agent-arg "<工作目录参数>" `
+  --agent-arg "{project}" --agent-arg "{prompt_file}" --execute
+```
+
+默认继续使用 Codex CLI 的 `exec` 参数。`{prompt}` 传入完整任务文本，`{prompt_file}` 传入已写入交接目录的任务提示词路径。
 
 ## 剪辑责任
 
@@ -105,7 +116,7 @@ python scripts/projectctl.py editing-owner --project "<项目>" --unit EP01 --se
 python scripts/projectctl.py editing-owner --project "<项目>" --unit EP01 --set user --reviewer "用户本轮明确选择"
 ```
 
-`remotion` 表示由 Codex 直接调用 Remotion 插件，在当前作品单元的 `07_剪辑/remotion/` 内建立时间线并渲染；必须先读取 [Remotion 剪辑规则](remotion-editing.md) 和 Remotion 插件，不另建包装脚本。进入工程前检查 Node.js、npm/npx、Git、Remotion 版本、Studio Composition 和 `ffprobe`，结果写入 `07_剪辑/edit-plan.md`。`user` 表示用户自行剪辑，Codex 只交付剪辑时间线、音效补位、字幕和回传要求。旧值 `codex` 不是有效模式，P6 校验必须要求重新确认。
+`remotion` 表示由执行 Agent 直接调用 Remotion 插件，在当前作品单元的 `07_剪辑/remotion/` 内建立时间线并渲染；必须先读取 [Remotion 剪辑规则](remotion-editing.md) 和 Remotion 插件，不另建包装脚本。进入工程前检查 Node.js、npm/npx、Git、Remotion 版本、Studio Composition 和 `ffprobe`，结果写入 `07_剪辑/edit-plan.md`。`user` 表示用户自行剪辑，执行 Agent 只交付剪辑时间线、音效补位、字幕和回传要求。旧值 `codex` 不是有效模式，P6 校验必须要求重新确认。
 
 旧版项目如果仍是根目录 `state.json`、`project.yaml`、`story/`、`visual/`、`episodes/` 和 `生成素材/` 结构，先运行：
 
@@ -161,9 +172,9 @@ python scripts/keyframe_agents.py collect --project "<项目>" --batch "1"
 
 ## 外部媒体
 
-- Seedance 视频由用户生成；Codex 只产出制作包并接收视频。
+- Seedance 视频由用户生成；执行 Agent 只产出制作包并接收视频。
 - 用户只回传视频，不要求参数截图。
-- Codex 自行检测文件时长、尺寸和帧率。
+- 执行 Agent 自行检测文件时长、尺寸和帧率。
 - 外部发布不属于本 Skill；到本地交付结束。
 
 P7 需用 `ffprobe` 读取当前作品单元 `08_质检/qc-media.csv` 登记的无字幕母版和烧录字幕版，实测 MP4、项目画幅对应的精确尺寸、H.264、AAC 和时长。若 `ffprobe` 不在 PATH，设置 `FFPROBE_PATH` 指向实际可执行文件。

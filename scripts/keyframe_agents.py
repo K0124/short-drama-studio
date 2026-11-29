@@ -244,10 +244,13 @@ def prompt_text(
     task_file: Path,
     task: dict[str, Any],
 ) -> str:
+    agent_root = Path(__file__).resolve().parents[1]
     lines = [
         "# 短剧关键帧子 Agent 任务",
         "",
-        "使用 $short-drama-studio 只完成本任务包中的关键帧。",
+        "只完成本任务包中的关键帧。",
+        f"先完整读取 Agent 通用入口：{agent_root / 'AGENTS.md'}",
+        f"并读取同一仓库的 SKILL.md：{agent_root / 'SKILL.md'}",
         f"项目：{project}",
         f"任务文件：{task_file}",
         "",

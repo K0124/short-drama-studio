@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTCTL = ROOT / "scripts" / "projectctl.py"
+CONTEXT_RUNNER = ROOT / "scripts" / "context_runner.py"
 
 
 class InitCommandContractTest(unittest.TestCase):
@@ -42,6 +43,35 @@ class InitCommandContractTest(unittest.TestCase):
         self.assertIsNotNone(skill_match)
         self.assertIsNotNone(master_match)
         self.assertEqual(skill_match.group(1), master_match.group(1))
+
+    def test_agent_neutral_entrypoints_exist(self) -> None:
+        for relative in (
+            "AGENTS.md",
+            "CLAUDE.md",
+            "GEMINI.md",
+            ".github/copilot-instructions.md",
+            "references/agent-operating-model.md",
+            "references/agent-compatibility.md",
+        ):
+            self.assertTrue((ROOT / relative).is_file(), relative)
+
+    def test_context_runner_exposes_generic_agent_command(self) -> None:
+        result = subprocess.run(
+            [sys.executable, "-X", "utf8", str(CONTEXT_RUNNER), "--help"],
+            check=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--agent-command", result.stdout)
+        self.assertIn("--agent-arg", result.stdout)
+
+    def test_story_source_supports_agent_and_legacy_values(self) -> None:
+        source = PROJECTCTL.read_text(encoding="utf-8")
+        self.assertIn('"agent_proposals"', source)
+        self.assertIn('"codex_proposals"', source)
 
     def test_init_accepts_target_duration(self) -> None:
         with tempfile.TemporaryDirectory(prefix="short-drama-init-") as temp:
