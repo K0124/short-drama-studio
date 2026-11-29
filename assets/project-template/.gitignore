@@ -1,0 +1,3 @@
+_系统文件/.secrets/
+*.tmp
+__pycache__/

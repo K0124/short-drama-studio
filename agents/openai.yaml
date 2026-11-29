@@ -1,0 +1,7 @@
+interface:
+  display_name: "短剧总控台"
+  short_description: "用户确认关键决策与审核闸门后，推进短剧制作到本地交付"
+  default_prompt: "使用 $short-drama-studio 检查项目状态；先询问当前阶段缺失的用户决策，再推进下一阶段，并在闸门停下。"
+
+policy:
+  allow_implicit_invocation: true

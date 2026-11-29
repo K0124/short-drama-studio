@@ -1,0 +1,10 @@
+# 每个场景视角单独登记；同一 LOC 最多 3 个视角。
+# purpose 含“基础”的条目必须是该地点的第一张基础视角。
+locations:
+  # - location_id: LOC-001
+  #   name: "地点"
+  #   view_id: LOC-001-VIEW-A
+  #   purpose: "基础视角"
+  #   path: "03_共享素材/场景/LOC-001_地点名/基础视角A_v001.png"
+  #   variant: "day"
+  #   status: draft

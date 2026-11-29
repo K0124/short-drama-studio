@@ -1,0 +1,33 @@
+project: "{{TITLE}}"
+version: "v001"
+status: draft
+items:
+  - name: "无字幕母版"
+    path: "05_交付成片/{{UNIT_ID}}_{{UNIT_LABEL}}/{{UNIT_LABEL}}-无字幕母版-v001.mp4"
+    version: ""
+    status: planned
+    checksum: ""
+  - name: "烧录字幕版"
+    path: "05_交付成片/{{UNIT_ID}}_{{UNIT_LABEL}}/{{UNIT_LABEL}}-烧录字幕-v001.mp4"
+    version: ""
+    status: planned
+    checksum: ""
+  - name: "外挂字幕"
+    path: "05_交付成片/{{UNIT_ID}}_{{UNIT_LABEL}}/{{UNIT_LABEL}}-字幕-v001.srt"
+    version: ""
+    status: planned
+    checksum: ""
+  - name: "素材清单"
+    path: "_系统文件/制作记录/assets.csv"
+    version: ""
+    status: planned
+    checksum: ""
+  - name: "质检报告"
+    path: "{{UNIT_DIR}}/08_质检/qc-report.md"
+    version: ""
+    status: planned
+    checksum: ""
+known_issues: []
+rights_and_disclosures: ""
+archive_location: ""
+published: false

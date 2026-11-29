@@ -1,0 +1,10 @@
+# 每个角色、每个独立服装版本分别登记。
+# turnaround 必须是一张包含正面、侧面、背面的合板。
+characters:
+  # - character_id: CHR-001
+  #   name: "角色名"
+  #   costume_id: CHR-001-COST-A
+  #   full_body: "03_共享素材/人物/CHR-001_角色名/服装A/全身照_v001.png"  # 可选；有合格三视图即可
+  #   turnaround: "03_共享素材/人物/CHR-001_角色名/服装A/三视图_v001.png"
+  #   turnaround_views: [front, side, back]
+  #   visual_status: draft
