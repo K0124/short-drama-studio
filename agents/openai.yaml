@@ -1,6 +1,6 @@
 interface:
   display_name: "短剧总控台"
-  short_description: "用户确认关键决策与审核闸门后，推进短剧制作到本地交付"
+  short_description: "低成本制作 AI 短剧，自动化推进剧本、分镜、关键帧、视频、剪辑与质检"
   default_prompt: "使用 $short-drama-studio 检查项目状态；先询问当前阶段缺失的用户决策，再推进下一阶段，并在闸门停下。"
 
 policy:
